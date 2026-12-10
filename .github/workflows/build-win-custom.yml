@@ -1,0 +1,34 @@
+name: Build Windows Custom
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install latest stable Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build release binary
+        run: cargo build --release --locked
+
+      - name: Stage portable bundle
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path portable | Out-Null
+          Copy-Item target/release/*.exe portable/
+          Copy-Item target/release/*.dll portable/ -ErrorAction SilentlyContinue
+          if (Test-Path target/release/soundpacks) {
+            Copy-Item -Recurse target/release/soundpacks portable/soundpacks
+          }
+
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mechvibes-win-custom
+          path: portable/
+          retention-days: 14
