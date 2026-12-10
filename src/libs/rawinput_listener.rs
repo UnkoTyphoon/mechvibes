@@ -1073,6 +1073,37 @@ fn map_vkey_to_code(vkey: u16, scancode: u16, is_e0: bool) -> Option<String> {
         VK_OEM_6 => "BracketRight", // US layout ]}
         VK_OEM_7 => "Quote", // US layout '"
         VK_OEM_102 => "IntlBackslash", // extra key on ISO keyboards
+        
+        // JIS固有キー（winapi::um::winuserに定数がない0xF0-0xF5等は数値リテラルで指定）
+        VK_CONVERT => "Convert",       // 0x1C: 変換
+        VK_NONCONVERT => "NonConvert", // 0x1D: 無変換
+        0xF3 | 0xF4 | VK_KANJI => "HankakuZenkaku", // 半角/全角 (VK_OEM_AUTO / VK_OEM_ENLW / Alt併用)
+        0xF0 => "CapsLock",            // VK_OEM_ATTN: 英数(CapsLock単打)のKeyDown
+        0xF2 => {
+            // VK_OEM_COPY: 英数(CapsLock単打)のKeyUp(scancode 0x3A)とカタカナ/ひらがな(0x70)を分離
+            if scancode == 0x3A {
+                "CapsLock"
+            } else {
+                "KanaMode"
+            }
+        }
+        VK_KANA | 0xF1 | 0xF5 => "KanaMode", // カタカナ/ひらがな (VK_KANA / VK_OEM_FINISH / VK_OEM_BACKTAB)
+        0x16 => "Lang1",               // VK_IME_ON（拡張IMEオンキー対応）
+        0x1A => "Lang2",               // VK_IME_OFF（拡張IMEオフキー対応）
+
+        // 拡張ファンクションキー（F13〜F24）
+        VK_F13 => "F13",
+        VK_F14 => "F14",
+        VK_F15 => "F15",
+        VK_F16 => "F16",
+        VK_F17 => "F17",
+        VK_F18 => "F18",
+        VK_F19 => "F19",
+        VK_F20 => "F20",
+        VK_F21 => "F21",
+        VK_F22 => "F22",
+        VK_F23 => "F23",
+        VK_F24 => "F24",
 
         _ => {
             return None;
